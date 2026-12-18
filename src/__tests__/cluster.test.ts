@@ -62,3 +62,18 @@ test('class access', () => {
 
   expect(clust.children).toStrictEqual([]);
 });
+
+test('group retains every leaf when more groups than samples are requested', () => {
+  const clust = agnes([[0], [1], [2]]);
+  const group = clust.group(4);
+
+  expect(group.indices().toSorted((a, b) => a - b)).toStrictEqual([0, 1, 2]);
+  expect(group.size).toBe(3);
+});
+
+test('group splits zero-height branches before leaves', () => {
+  const group = agnes([[1], [1], [1], [1]]).group(4);
+
+  expect(group.children).toHaveLength(4);
+  expect(group.indices().toSorted((a, b) => a - b)).toStrictEqual([0, 1, 2, 3]);
+});

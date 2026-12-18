@@ -51,16 +51,19 @@ export class Cluster {
     }
 
     const heap = new Heap<Cluster>((a, b) => {
+      // A zero-height branch can still be split when observations coincide.
+      if (a.isLeaf !== b.isLeaf) return a.isLeaf ? 1 : -1;
       return b.height - a.height;
     });
 
     heap.push(this);
 
     while (heap.size() < groups) {
-      const first = heap.pop() as Cluster;
+      const first = heap.peek() as Cluster;
       if (first.children.length === 0) {
         break;
       }
+      heap.pop();
       for (const child of first.children) {
         heap.push(child);
       }
@@ -69,6 +72,7 @@ export class Cluster {
     const root = new Cluster();
     root.children = heap.toArray();
     root.height = this.height;
+    root.size = this.size;
 
     return root;
   }
